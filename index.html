@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CampusQuickPrint</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- PWA essentials -->
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon-192.png" />
+    <meta name="theme-color" content="#2563EB" />
+
+    <!-- Basic styling -->
+    <style>
+  :root {
+    --primary: #2563eb;
+    --secondary: #f3f4f6;
+    --accent: #10b981;
+    --error: #ef4444;
+    --text: #111827;
+    --muted: #6b7280;
+    --card-radius: 1.1rem;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter",
+      sans-serif;
+    background: var(--secondary);
+    color: var(--text);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Top nav */
+  .navbar {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1rem;
+    background: #ffffffee;
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid #e5e7eb;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .brand-icon {
+    width: 26px;
+    height: 26px;
+    border-radius: 0.6rem;
+    background: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.9rem;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .nav-link {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .nav-link.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .nav-cta {
+    padding: 0.35rem 0.95rem;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: none;
+  }
+
+  /* Layout */
+  .shell {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem 2rem;
+  }
+
+  .hero-card {
+    background: #fff;
+    border-radius: var(--card-radius);
+    padding: 1.3rem 1.3rem 1.5rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+  }
+
+  .hero-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0 0 0.4rem;
+  }
+
+  .hero-sub {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0 0 1.1rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .btn-primary,
+  .btn-outline {
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+    font-size: 0.85rem;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-outline {
+    background: #eef2ff;
+    color: #111827;
+  }
+
+  .hero-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .hero-step {
+    flex: 1 1 120px;
+    padding: 0.6rem 0.7rem;
+    border-radius: 0.8rem;
+    background: #f9fafb;
+  }
+
+  .hero-step-title {
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+    font-size: 0.8rem;
+  }
+
+  .hero-step-text {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  /* Cards & forms */
+  .card {
+    background: #fff;
+    border-radius: var(--card-radius);
+    padding: 1.1rem 1.2rem 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.06);
+  }
+
+  .card h2 {
+    font-size: 1rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .card-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.9rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+
+  @media (max-width: 640px) {
+    .form-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .form-group {
+    margin-bottom: 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .form-group label {
+    display: block;
+    margin-bottom: 0.2rem;
+    font-weight: 500;
+    font-size: 0.8rem;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.6rem;
+    border: 1px solid #d1d5db;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+
+  .form-group textarea {
+    resize: vertical;
+  }
+
+  .file-input {
+    padding: 0.5rem 0.6rem;
+    border-radius: 0.6rem;
+    border: 1px dashed #d1d5db;
+    background: #f9fafb;
+    font-size: 0.8rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 0.1rem;
+  }
+
+  .summary-label {
+    color: var(--muted);
+  }
+
+  .summary-value {
+    font-weight: 600;
+  }
+
+  .price-total {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .helper-text {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .divider {
+    border-top: 1px dashed #e5e7eb;
+    margin: 0.8rem 0;
+  }
+
+  .primary-btn {
+    width: 100%;
+    border-radius: 0.8rem;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .primary-btn:active {
+    transform: translateY(1px);
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    margin: 0.4rem 0 0.7rem;
+    color: var(--muted);
+  }
+
+  .error-text {
+    font-size: 0.78rem;
+    color: var(--error);
+    min-height: 1rem;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: #e5e7eb;
+    color: #374151;
+  }
+
+  .tag-success {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .tag-warning {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .tag-error {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .muted {
+    color: var(--muted);
+  }
+
+  .section {
+    display: none;
+  }
+
+  .section.active {
+    display: block;
+  }
+
+  .link {
+    color: var(--primary);
+    cursor: pointer;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .mt-8 {
+    margin-top: 0.8rem;
+  }
+
+  .qr-placeholder {
+    width: 200px;
+    height: 200px;
+    border-radius: 1rem;
+    border: 1px dashed #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: #f9fafb;
+    overflow: hidden;
+  }
+
+  .flex-row {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .flex-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+
+  .table th,
+  .table td {
+    padding: 0.4rem 0.3rem;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: #e5e7eb;
+  }
+
+  /* MOBILE TUNING */
+  @media (max-width: 640px) {
+    .shell {
+      padding: 0.5rem 0.6rem 1.2rem;
+    }
+
+    /* Make the order card more compact */
+    #order-section .card {
+      padding: 0.9rem 0.9rem 1rem;
+      margin-top: 0.4rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-group {
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-card {
+      padding: 1rem 1rem 1.1rem;
+      margin-bottom: 0.8rem;
+    }
+  }
+</style>
+
+
+    <!-- Supabase client -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+    <!-- PDF.js for auto page counting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js";
+      }
+    </script>
+  </head>
+
+  <body>
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">QP</div>
+        <span>CampusQuickPrint</span>
+      </div>
+      <nav class="nav-links">
+        <div class="nav-link active" data-nav="home">Home</div>
+        <div class="nav-link" data-nav="track">Track Order</div>
+        <div class="nav-link" data-nav="admin">Admin</div>
+      </nav>
+      <button class="nav-cta" data-nav="order">Start Printing</button>
+    </header>
+
+    <main class="shell">
+      <!-- HOME / LANDING -->
+      <section id="home-section" class="section active">
+        <div class="hero-card">
+          <h1 class="hero-title">Campus Printing, Simplified.</h1>
+          <p class="hero-sub">
+            Upload your PDFs, customize print settings, pay via UPI, and pick up
+            your prints on campus. No pendrives, no long queues.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn-primary" data-nav="order">Start Printing</button>
+            <button class="btn-outline" data-nav="track">Track Your Order</button>
+          </div>
+
+          <div class="hero-steps">
+            <div class="hero-step">
+              <div class="hero-step-title">1. Upload Document</div>
+              <div class="hero-step-text">
+                Upload your PDF from mobile or laptop. Files are deleted after
+                printing.
+              </div>
+            </div>
+            <div class="hero-step">
+              <div class="hero-step-title">2. Customize & Pay</div>
+              <div class="hero-step-text">
+                Select pages, color, sides, and copies. Pay securely via UPI.
+              </div>
+            </div>
+            <div class="hero-step">
+              <div class="hero-step-title">3. Pick Up on Campus</div>
+              <div class="hero-step-text">
+                Track your order status and collect prints from the print desk.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORDER SECTION -->
+      <section id="order-section" class="section">
+        <div class="card">
+          <h2>Place a New Print Order</h2>
+          <p class="card-sub">
+            Tell us who you are and what you want to print. The price will update
+            automatically.
+          </p>
+
+          <form id="order-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name</label>
+                <input id="name-input" required />
+              </div>
+              <div class="form-group">
+                <label>Mobile Number</label>
+                <input id="mobile-input" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Class / Department</label>
+              <input id="dept-input" required />
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Paper Size</label>
+                <select id="paper-select">
+                  <option value="A4">A4</option>
+                  <option value="A3">A3</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Print Type</label>
+                <select id="print-type-select">
+                  <option value="bw">Black & White</option>
+                  <option value="color">Color</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Sides</label>
+                <select id="sides-select">
+                  <option value="single">Single-sided</option>
+                  <option value="double">Double-sided</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Number of Copies</label>
+                <input type="number" id="copies-input" min="1" value="1" />
+              </div>
+            </div>
+
+            <!-- Visible page count (read-only) -->
+            <div class="form-group">
+              <label>Number of Pages in Document</label>
+              <input id="pages-display" readonly />
+              <div class="helper-text">
+                Detected automatically from the PDF. You cannot edit this.
+              </div>
+            </div>
+
+            <!-- Hidden page count used for calculations -->
+            <input type="hidden" id="pages-input" value="1" />
+
+            <div class="form-group">
+              <label>Document to Print (PDF)</label>
+              <input
+                type="file"
+                id="pdf-input"
+                class="file-input"
+                accept="application/pdf"
+              />
+              <div class="helper-text">
+                Only PDF files are allowed. Page count will be detected
+                automatically. Max size depends on hostel Wi-Fi speed 🙂
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Special Instructions (Optional)</label>
+              <textarea
+                id="notes-input"
+                rows="2"
+                placeholder="e.g., Staple on top-left, print only important pages..."
+              ></textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-grid">
+              <div>
+                <div class="summary-row">
+                  <span class="summary-label">Print cost</span>
+                  <span id="summary-print-cost" class="summary-value">₹0.00</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Handling & Delivery</span>
+                  <span id="summary-fee" class="summary-value">₹5.00</span>
+                </div>
+                <div class="summary-row" style="margin-top: 0.3rem">
+                  <span class="summary-label">Estimated total</span>
+                  <span id="summary-total" class="price-total">₹5.00</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Pickup date</span>
+                  <span id="summary-delivery" class="summary-value"></span>
+                </div>
+              </div>
+              <div class="flex-row">
+                <div class="qr-placeholder">
+                  <!-- Demo UPI QR code -->
+                  <img
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi%3A%2F%2Fpay%3Fpa%3Ddemo%40upi%26pn%3DCampusQuickPrint"
+                    alt="Demo UPI QR code"
+                    style="width: 100%; height: 100%; object-fit: contain; border-radius: 0.9rem;"
+                  />
+                </div>
+                <div class="helper-text">
+                  Scan this demo QR with any UPI app and complete the payment
+                  (replace with your real UPI ID later). Then enter the transaction
+                  ID below.
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="form-group">
+              <label>UPI Transaction ID</label>
+              <input
+                id="txn-input"
+                placeholder="Enter the ID after completing UPI payment"
+                required
+              />
+            </div>
+
+            <div class="checkbox-row">
+              <input type="checkbox" id="payment-check" />
+              <label for="payment-check">
+                I have completed the UPI payment.
+              </label>
+            </div>
+
+            <p id="error-text" class="error-text"></p>
+
+            <button type="submit" class="primary-btn">Submit Order</button>
+          </form>
+        </div>
+
+        <div id="confirmation-card" class="card" style="display: none">
+          <h2>Order Confirmed 🎉</h2>
+          <p id="conf-main" class="card-sub"></p>
+
+          <div class="summary-row">
+            <span class="summary-label">Order ID</span>
+            <span id="conf-id" class="summary-value"></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Pickup date</span>
+            <span id="conf-delivery" class="summary-value"></span>
+          </div>
+          <p class="helper-text mt-8">
+            Show this Order ID and your name at the print counter. You can track
+            this order any time from the
+            <span class="link" data-nav="track">Track Order</span>
+            page.
+          </p>
+        </div>
+      </section>
+
+      <!-- TRACK ORDER SECTION -->
+      <section id="track-section" class="section">
+        <div class="card">
+          <h2>Track Your Order</h2>
+          <p class="card-sub">
+            Enter your Order ID and mobile number to see the latest status.
+          </p>
+
+          <form id="track-form">
+            <div class="form-group">
+              <label>Order ID</label>
+              <input
+                id="track-order-id"
+                placeholder="e.g., CP-123456"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label>Mobile Number</label>
+              <input
+                id="track-mobile"
+                placeholder="Same number used while booking"
+                required
+              />
+            </div>
+            <button type="submit" class="primary-btn">Search</button>
+            <p id="track-error" class="error-text"></p>
+          </form>
+        </div>
+
+        <div id="track-result" class="card" style="display: none">
+          <div class="summary-row">
+            <span class="summary-label">Status</span>
+            <span id="track-status-tag" class="tag">-</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Pickup date</span>
+            <span id="track-delivery" class="summary-value"></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total</span>
+            <span id="track-price" class="summary-value"></span>
+          </div>
+          <div class="divider"></div>
+          <p class="helper-text" id="track-extra-msg"></p>
+          <p class="helper-text" id="track-details"></p>
+        </div>
+      </section>
+
+      <!-- ADMIN SECTION -->
+      <section id="admin-section" class="section">
+        <div id="admin-login-card" class="card">
+          <h2>Admin Login</h2>
+          <p class="card-sub">
+            Simple password just for MVP demo. Use only with trusted operators.
+          </p>
+          <div class="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="admin-password"
+              placeholder="Enter admin password"
+            />
+          </div>
+          <button id="admin-login-btn" class="primary-btn">Login</button>
+          <p id="admin-error" class="error-text"></p>
+        </div>
+
+        <div id="admin-panel" class="card" style="display: none">
+          <div class="summary-row">
+            <h2 style="margin: 0">Admin Dashboard</h2>
+            <button id="admin-logout-btn" class="btn-outline">Logout</button>
+          </div>
+          <p class="card-sub">
+            View recent orders and update payment status. Changes are reflected
+            immediately on the Track Order page.
+          </p>
+
+          <div class="helper-text" id="admin-info"></div>
+
+          <div style="overflow-x: auto; margin-top: 0.6rem">
+            <table class="table" id="admin-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Order ID</th>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Transaction</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- APP LOGIC -->
+    <script>
+      const { createClient } = window.supabase;
+
+      // Supabase credentials
+      const supabaseUrl = "https://kjgfsplelxshudbtcoup.supabase.co";
+      const supabaseAnonKey =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqZ2ZzcGxlbHhzaHVkYnRjb3VwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjUxMTQyNjYsImV4cCI6MjA4MDY5MDI2Nn0.4Fx-0SCD8c0XI3-p9001cxlFXPtHRJnCYGkDsp5OIU4";
+
+      const supabaseClient = createClient(supabaseUrl, supabaseAnonKey);
+
+      // ---------- NAVIGATION ----------
+      const sections = {
+        home: document.getElementById("home-section"),
+        order: document.getElementById("order-section"),
+        track: document.getElementById("track-section"),
+        admin: document.getElementById("admin-section"),
+      };
+
+      function showSection(key) {
+        Object.values(sections).forEach((s) => s.classList.remove("active"));
+        sections[key].classList.add("active");
+
+        document
+          .querySelectorAll(".nav-link")
+          .forEach((n) => n.classList.remove("active"));
+        const nav = document.querySelector(`.nav-link[data-nav="${key}"]`);
+        if (nav) nav.classList.add("active");
+        if (key === "order") window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-nav]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const dest = el.getAttribute("data-nav");
+          showSection(dest);
+        });
+      });
+      // Always start on the Home section (layout like 2nd screenshot)
+      showSection("home");
+
+
+      // ---------- HELPER FUNCTIONS ----------
+      const HANDLING_FEE = 5;
+
+      function calculatePrintCost(pages, copies, printType, sides) {
+        if (!pages || !copies) return 0;
+        const baseBw = 1.5;
+        const baseColor = 6;
+        const base = printType === "color" ? baseColor : baseBw;
+        const sideMult = sides === "double" ? 0.9 : 1;
+        return pages * copies * base * sideMult;
+      }
+
+      function nextWorkingDay() {
+        const d = new Date();
+        d.setDate(d.getDate() + 1);
+        // skip Saturday (6) and Sunday (0)
+        if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+        if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function generateOrderCode() {
+        const x = Math.floor(100000 + Math.random() * 900000);
+        return "CP-" + x;
+      }
+
+      function setStatusTag(element, status, deliveryDate) {
+        element.className = "tag";
+        let extra = "";
+
+        if (status === "pending") {
+          element.classList.add("tag-warning");
+          element.textContent = "Waiting for confirmation";
+          extra =
+            "Your order is received and waiting for payment confirmation from the admin.";
+        } else if (status === "paid") {
+          element.classList.add("tag-success");
+          element.textContent = "Paid / Confirmed";
+          extra = deliveryDate
+            ? `Your payment is confirmed. Your order will be ready for pickup on ${deliveryDate}.`
+            : "Your payment is confirmed. Please check at the print counter.";
+        } else if (status === "failed") {
+          element.classList.add("tag-error");
+          element.textContent = "Cancelled";
+          extra =
+            "This order has been cancelled. Please place a new order if you still need prints.";
+        } else {
+          element.textContent = status || "Unknown";
+        }
+
+        document.getElementById("track-extra-msg").textContent = extra;
+      }
+
+      // ---------- ORDER FORM ----------
+      const pagesEl = document.getElementById("pages-input");
+      const pagesDisplayEl = document.getElementById("pages-display");
+      const copiesEl = document.getElementById("copies-input");
+      const printTypeEl = document.getElementById("print-type-select");
+      const sidesEl = document.getElementById("sides-select");
+      const pricePrintEl = document.getElementById("summary-print-cost");
+      const priceFeeEl = document.getElementById("summary-fee");
+      const priceTotalEl = document.getElementById("summary-total");
+      const deliveryEl = document.getElementById("summary-delivery");
+      const pdfInput = document.getElementById("pdf-input");
+
+      function syncPagesDisplay() {
+        if (pagesDisplayEl) {
+          pagesDisplayEl.value = pagesEl.value || "";
+        }
+      }
+
+      priceFeeEl.textContent = `₹${HANDLING_FEE.toFixed(2)}`;
+      deliveryEl.textContent = nextWorkingDay();
+      pagesEl.value = 1;
+      syncPagesDisplay();
+
+      function updatePriceSummary() {
+        const pages = Number(pagesEl.value) || 0;
+        const copies = Number(copiesEl.value) || 0;
+        const cost = calculatePrintCost(
+          pages,
+          copies,
+          printTypeEl.value,
+          sidesEl.value
+        );
+        const total = cost + HANDLING_FEE;
+        pricePrintEl.textContent = `₹${cost.toFixed(2)}`;
+        priceTotalEl.textContent = `₹${total.toFixed(2)}`;
+      }
+
+      [copiesEl, printTypeEl, sidesEl].forEach((el) =>
+        el.addEventListener("input", updatePriceSummary)
+      );
+      updatePriceSummary();
+
+      const orderForm = document.getElementById("order-form");
+      const errorEl = document.getElementById("error-text");
+      const paymentCheck = document.getElementById("payment-check");
+
+      const confCard = document.getElementById("confirmation-card");
+      const confMain = document.getElementById("conf-main");
+      const confId = document.getElementById("conf-id");
+      const confDelivery = document.getElementById("conf-delivery");
+
+      let isSubmitting = false;
+
+      // AUTO PAGE COUNT FROM PDF
+      if (pdfInput) {
+        pdfInput.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+
+          if (file.type !== "application/pdf") {
+            errorEl.textContent = "Only PDF files are allowed.";
+            pagesEl.value = 0;
+            syncPagesDisplay();
+            updatePriceSummary();
+            return;
+          }
+
+          errorEl.textContent = "";
+
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const typedarray = new Uint8Array(ev.target.result);
+            pdfjsLib
+              .getDocument({ data: typedarray })
+              .promise.then((pdf) => {
+                const numPages = pdf.numPages || 1;
+                pagesEl.value = numPages;
+                syncPagesDisplay();
+                updatePriceSummary();
+              })
+              .catch((err) => {
+                console.error(err);
+                errorEl.textContent =
+                  "Couldn't read PDF pages. Please try another file.";
+                pagesEl.value = 0;
+                syncPagesDisplay();
+                updatePriceSummary();
+              });
+          };
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      orderForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (isSubmitting) return;
+        errorEl.textContent = "";
+
+        if (!paymentCheck.checked) {
+          errorEl.textContent =
+            "Please tick the box to confirm that payment is completed.";
+          return;
+        }
+
+        const name = document.getElementById("name-input").value.trim();
+        const mobile = document.getElementById("mobile-input").value.trim();
+        const dept = document.getElementById("dept-input").value.trim();
+        const pages = Number(pagesEl.value) || 0;
+        const copies = Number(copiesEl.value) || 0;
+        const printType = printTypeEl.value;
+        const sides = sidesEl.value;
+        const notes = document.getElementById("notes-input").value.trim();
+        const txnId = document.getElementById("txn-input").value.trim();
+        const file = pdfInput.files[0];
+
+        if (!file) {
+          errorEl.textContent = "Please choose a PDF file.";
+          return;
+        }
+        if (file.type !== "application/pdf") {
+          errorEl.textContent = "Only PDF files are allowed.";
+          return;
+        }
+        if (!pages || !copies) {
+          errorEl.textContent =
+            "Page count is missing. Please remove and re-upload the PDF.";
+          return;
+        }
+
+        const printCost = calculatePrintCost(pages, copies, printType, sides);
+        const totalPrice = printCost + HANDLING_FEE;
+        const deliveryDate = nextWorkingDay();
+        const orderCode = generateOrderCode();
+
+        try {
+          isSubmitting = true;
+
+          // upload file
+          const ext = file.name.split(".").pop();
+          const path = `${mobile}/${Date.now()}.${ext}`;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from("documents")
+            .upload(path, file);
+
+          if (uploadError) {
+            console.error(uploadError);
+            errorEl.textContent =
+              "Failed to upload file: " + uploadError.message;
+            isSubmitting = false;
+            return;
+          }
+
+          // insert order
+          const { error: insertError } = await supabaseClient
+            .from("orders")
+            .insert({
+              order_code: orderCode,
+              customer_name: name,
+              mobile,
+              department: dept,
+              paper_size: document.getElementById("paper-select").value,
+              print_type: printType,
+              sides,
+              copies,
+              pages,
+              file_name: file.name,
+              file_path: path,
+              special_instructions: notes || null,
+              price: totalPrice,
+              transaction_id: txnId,
+              payment_status: "pending",
+              delivery_date: deliveryDate,
+            });
+
+          if (insertError) {
+            console.error(insertError);
+            errorEl.textContent = "Failed to save order.";
+            isSubmitting = false;
+            return;
+          }
+
+          // show confirmation
+          confMain.textContent = `Thank you, ${name}. Your order has been placed.`;
+          confId.textContent = orderCode;
+          confDelivery.textContent = deliveryDate;
+          confCard.style.display = "block";
+
+          orderForm.reset();
+          pagesEl.value = 1;
+          syncPagesDisplay();
+          paymentCheck.checked = false;
+          deliveryEl.textContent = nextWorkingDay();
+          updatePriceSummary();
+        } catch (err) {
+          console.error(err);
+          errorEl.textContent = "Unexpected error. Try again.";
+        } finally {
+          isSubmitting = false;
+        }
+      });
+
+      // ---------- TRACK ORDER ----------
+      const trackForm = document.getElementById("track-form");
+      const trackError = document.getElementById("track-error");
+      const trackResult = document.getElementById("track-result");
+      const trackStatusTag = document.getElementById("track-status-tag");
+      const trackDelivery = document.getElementById("track-delivery");
+      const trackPrice = document.getElementById("track-price");
+      const trackDetails = document.getElementById("track-details");
+
+      trackForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        trackError.textContent = "";
+        trackResult.style.display = "none";
+
+        const code = document.getElementById("track-order-id").value.trim();
+        const mobile = document.getElementById("track-mobile").value.trim();
+
+        if (!code || !mobile) {
+          trackError.textContent = "Please enter both Order ID and mobile.";
+          return;
+        }
+
+        try {
+          const { data, error } = await supabaseClient
+            .from("orders")
+            .select("*")
+            .eq("order_code", code)
+            .eq("mobile", mobile)
+            .maybeSingle();
+
+          if (error) {
+            console.error(error);
+            trackError.textContent = "Error while fetching order.";
+            return;
+          }
+
+          if (!data) {
+            trackError.textContent = "No order found for this ID and mobile.";
+            return;
+          }
+
+          trackDelivery.textContent = data.delivery_date || "(not set)";
+          trackPrice.textContent = `₹${(data.price || 0).toFixed(2)}`;
+          trackDetails.textContent = `Document: ${
+            data.file_name || "-"
+          } • ${data.pages || 0} pages × ${data.copies || 0} copies • ${
+            data.print_type === "color" ? "Color" : "B&W"
+          } • ${
+            data.sides === "double" ? "Double-sided" : "Single-sided"
+          }`;
+
+          setStatusTag(
+            trackStatusTag,
+            data.payment_status || "pending",
+            data.delivery_date
+          );
+
+          trackResult.style.display = "block";
+        } catch (err) {
+          console.error(err);
+          trackError.textContent = "Unexpected error. Try again.";
+        }
+      });
+
+      // ---------- ADMIN ----------
+      const ADMIN_PASSWORD = "quickprintadmin"; // change this if you want
+
+      const adminLoginCard = document.getElementById("admin-login-card");
+      const adminPanel = document.getElementById("admin-panel");
+      const adminError = document.getElementById("admin-error");
+      const adminInfo = document.getElementById("admin-info");
+      const adminTableBody = document.querySelector("#admin-table tbody");
+
+      document
+        .getElementById("admin-login-btn")
+        .addEventListener("click", () => {
+          const pwd = document.getElementById("admin-password").value.trim();
+          if (pwd === ADMIN_PASSWORD) {
+            adminLoginCard.style.display = "none";
+            adminPanel.style.display = "block";
+            loadAdminOrders();
+          } else {
+            adminError.textContent = "Incorrect password.";
+          }
+        });
+
+      document
+        .getElementById("admin-logout-btn")
+        .addEventListener("click", () => {
+          adminPanel.style.display = "none";
+          adminLoginCard.style.display = "block";
+        });
+
+      async function loadAdminOrders() {
+        adminInfo.textContent = "Loading orders…";
+        adminTableBody.innerHTML = "";
+
+        const { data, error } = await supabaseClient
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (error) {
+          adminInfo.textContent = "Failed to load orders.";
+          console.error(error);
+          return;
+        }
+
+        adminInfo.textContent = `Showing ${data.length} latest orders.`;
+
+        data.forEach((row) => {
+          const tr = document.createElement("tr");
+
+          const created = row.created_at?.replace("T", " ").slice(0, 16) || "-";
+
+          tr.innerHTML = `
+            <td>${created}</td>
+            <td><span class="badge">${row.order_code}</span></td>
+            <td>${row.customer_name || "-"}</td>
+            <td>${row.mobile || "-"}</td>
+            <td>₹${(row.price || 0).toFixed(2)}</td>
+            <td></td>
+            <td>${row.transaction_id || "-"}</td>
+          `;
+
+          const statusCell = tr.children[5];
+          const select = document.createElement("select");
+          ["pending", "paid", "failed"].forEach((s) => {
+            const opt = document.createElement("option");
+            opt.value = s;
+            opt.textContent = s;
+            if (row.payment_status === s) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.style.fontSize = "0.75rem";
+
+          select.addEventListener("change", async () => {
+            const newStatus = select.value;
+            const { error: updateErr } = await supabaseClient
+              .from("orders")
+              .update({ payment_status: newStatus })
+              .eq("order_code", row.order_code);
+            if (updateErr) {
+              alert("Failed to update status");
+              console.error(updateErr);
+            } else {
+              alert("Status updated");
+            }
+          });
+
+          statusCell.appendChild(select);
+          adminTableBody.appendChild(tr);
+        });
+      }
+    </script>
+
+    <!-- PWA service worker registration -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("/sw.js")
+            .catch((err) => console.log("SW registration failed", err));
+        });
+      }
+    </script>
+  </body>
+</html>
